@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Física 3D</title>
+<link rel="stylesheet" href="comum/lab3d.css">
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+</script>
+</head>
+<body>
+<script type="module">
+import { CATALOGO, DECKS } from './comum/catalogo.js';
+import { iniciar } from './comum/lab3d.js';
+
+const id = new URLSearchParams(location.search).get('s');
+const item = CATALOGO.find((c) => c.id === id);
+if (!item) {
+  location.replace('index.html');
+} else {
+  const mod = await import(`./sims/${id}.js`);
+  const lab = iniciar({ ...item, deckNome: DECKS[item.ano]?.[item.deck], ...mod.meta });
+  mod.default(lab);
+  lab.pronto();
+  window.lab = lab;
+  // R5: configuração vinda do link (#e=…)
+  const h = location.hash.match(/[#&]e=([^&]+)/);
+  if (h) lab.aplicarEstado(h[1]);
+  // modo miniatura (?mini=1): esconde a interface e avança um pouco a simulação
+  if (new URLSearchParams(location.search).has('mini')) {
+    document.body.classList.add('mini');
+    const ajustes = { lancamento: [1, 2.3], gravitacao: [1, 9], 'queda-livre': [0, 0.8], 'mu-muv': [0, 5], energia: [0, 2.5],
+      colisoes: [0, 1.6], 'ondas-corda': [0, 8], interferencia: [0, 5], doppler: [0, 5], 'gas-ideal': [0, 2], aquecimento: [0, 1.2],
+      'forca-magnetica': [0, 6], inducao: [0, 1.3], fotoeletrico: [0, 3], bohr: [0, 0.1], mhs: [0, 0.4] };
+    const [clicar, t] = mod.meta?.mini ?? ajustes[id] ?? [0, 1];
+    lab.pausar(true);
+    if (clicar) { document.querySelector('button.b.primario')?.click(); lab.pausar(true); }
+    lab.avancar(t, 1 / 30);
+    document.title = 'pronto';
+  }
+}
+</script>
+</body>
+</html>
