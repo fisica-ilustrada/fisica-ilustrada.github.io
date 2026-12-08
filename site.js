@@ -1,5 +1,5 @@
-import { CONTATO, EBOOKS, PAGAMENTO } from './config.js';
-import { brcode, valorPix } from './pix.js';
+import { CONTATO, EBOOKS, PAGAMENTO } from './config.js?v=4';
+import { brcode, valorPix } from './pix.js?v=4';
 import { LIVROS } from './ebooks/dados.js';
 
 // ------------------------------------------------------------------ dados

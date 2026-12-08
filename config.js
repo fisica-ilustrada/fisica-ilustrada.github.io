@@ -21,14 +21,14 @@ export const CONTATO = {
 //    automática do PDF pela plataforma).
 // =====================================================================
 export const EBOOKS = {
-  'completo':              { preco: 'R$ 97',    link: '' },
-  'tema-energia':          { preco: 'R$ 47',    link: '' },
-  'tema-gravitacao':       { preco: 'R$ 37',    link: '' },
-  'tema-eletromagnetismo': { preco: 'R$ 37',    link: '' },
-  'tema-luz':              { preco: 'R$ 24,90', link: '' },
-  'tema-materia':          { preco: 'R$ 24,90', link: '' },
-  'tema-quantica':         { preco: 'R$ 24,90', link: '' },
-  'carnot-reflexoes':      { preco: 'R$ 14,90', link: '' },
+  'completo':              { preco: 'R$ 97',    link: 'https://pay.kiwify.com.br/1AIugGn' },
+  'tema-energia':          { preco: 'R$ 47',    link: 'https://pay.kiwify.com.br/7KPVOHM' },
+  'tema-gravitacao':       { preco: 'R$ 37',    link: 'https://pay.kiwify.com.br/181JX4i' },
+  'tema-eletromagnetismo': { preco: 'R$ 37',    link: 'https://pay.kiwify.com.br/0nA5kzo' },
+  'tema-luz':              { preco: 'R$ 24,90', link: 'https://pay.kiwify.com.br/AiiXQun' },
+  'tema-materia':          { preco: 'R$ 24,90', link: 'https://pay.kiwify.com.br/EH8xmeP' },
+  'tema-quantica':         { preco: 'R$ 24,90', link: 'https://pay.kiwify.com.br/JdaJxDM' },
+  'carnot-reflexoes':      { preco: 'R$ 14,90', link: 'https://pay.kiwify.com.br/I6qIqp6' },
   // Cadernos por autor: preço padrão e, se quiser, links individuais
   // (ex.: autores: { einstein: 'https://pay.kiwify.com.br/...' }).
   autorPreco: 'R$ 9,90',
