@@ -45,9 +45,17 @@ O site só mostra a vitrine (capas, páginas de exemplo e uma amostra grátis).
 Eles estão em `Projetos\artigos-classicos-fisica\entrega\pdf\`
 (`completo\`, `temas\`, `avulsos\`, `autores\`).
 
-**Sem link de checkout** (como está agora), cada botão diz "Quero este · preço" e
-abre o seu WhatsApp (se `whatsapp` estiver preenchido em `config.js`) ou o Direct
-do Instagram. Você combina o Pix e manda o PDF. Funciona para os primeiros pedidos.
+**Janela de compra.** Todo botão "Comprar" abre, no próprio site, uma janela
+com as formas de pagamento que estiverem configuradas em `config.js`:
+
+- **Pix direto (QR Code + copia e cola).** Preencha `PAGAMENTO.pix.chave` com uma
+  **chave aleatória** (crie no app do banco: CPF, e-mail ou telefone ficariam
+  públicos). O site gera o código Pix com o valor exato de cada ebook. O comprador
+  paga e manda o comprovante no Direct, e você envia o PDF. Atenção: o app do
+  banco de quem paga mostra o nome do titular da conta.
+- **Cartão, boleto ou Pix com entrega automática.** Aparece quando o produto
+  tem `link` (passos abaixo).
+- **Sem nenhum dos dois**, a janela manda o comprador pedir pelo Direct.
 
 **Com checkout automático** (o cliente paga e recebe o PDF sozinho):
 1. Crie conta na **Kiwify** (kiwify.com.br) ou na **Hotmart** (hotmart.com).

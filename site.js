@@ -1,4 +1,5 @@
-import { CONTATO, EBOOKS } from './config.js';
+import { CONTATO, EBOOKS, PAGAMENTO } from './config.js';
+import { brcode, valorPix } from './pix.js';
 import { LIVROS } from './ebooks/dados.js';
 
 // ------------------------------------------------------------------ dados
@@ -124,23 +125,104 @@ for (const s of SLIDES) {
 // ------------------------------------------------------------------ ebooks
 const fmt = (n) => n.toLocaleString('pt-BR');
 const numeroWhats = (CONTATO.whatsapp || '').replace(/\D/g, '');
-// link de compra: checkout (se houver) ou conversa pedindo o ebook
-function compra(id, titulo, cfg) {
-  const preco = cfg?.preco || '';
-  if (cfg?.link) return { href: cfg.link, rotulo: `Comprar${preco ? ' · ' + preco : ''}` };
-  const msg = `Olá! Quero o ebook "${titulo}" da Física Ilustrada.`;
-  const href = numeroWhats ? `https://wa.me/${numeroWhats}?text=${encodeURIComponent(msg)}`
-    : CONTATO.instagram ? `https://ig.me/m/${CONTATO.instagram}` : '#contato';
-  return { href, rotulo: `Quero este${preco ? ' · ' + preco : ''}` };
-}
+// ------------------------------------------------------------------ compra
+// Cada botão "Comprar" abre a janela de checkout com as formas configuradas:
+// plataforma (link em config.js EBOOKS) e/ou Pix direto (PAGAMENTO.pix.chave).
+const PRODUTOS = new Map();
+const temPix = () => Boolean(PAGAMENTO?.pix?.chave?.trim());
+const linkConversa = () => numeroWhats ? `https://wa.me/${numeroWhats}`
+  : CONTATO.instagram ? `https://ig.me/m/${CONTATO.instagram}` : '#contato';
+const ondeConversa = () => numeroWhats ? 'no WhatsApp' : CONTATO.instagram ? `no Direct do @${CONTATO.instagram}` : 'pelo contato';
+
 // curto: o botão mostra só o preço (cartões estreitos); o rótulo completo vai no aria-label
-function botaoCompra(id, titulo, cfg, classe = 'botao primario', curto = false) {
-  const c = compra(id, titulo, cfg);
-  const fora = c.href.startsWith('http');
-  const texto = curto && cfg?.preco ? cfg.preco : c.rotulo;
-  const aria = curto ? ` aria-label="${esc(c.rotulo + ': ' + titulo)}"` : '';
-  return `<a class="${classe}" href="${esc(c.href)}"${aria}${fora ? ' target="_blank" rel="noopener"' : ''}>${esc(texto)}</a>`;
+function botaoCompra(id, titulo, cfg, classe = 'botao primario', curto = false, capa = '') {
+  PRODUTOS.set(id, { titulo, cfg: cfg || {}, capa });
+  const preco = cfg?.preco || '';
+  const rotulo = `${cfg?.link || temPix() ? 'Comprar' : 'Quero este'}${preco ? ' · ' + preco : ''}`;
+  const texto = curto && preco ? preco : rotulo;
+  return `<button class="${classe}" type="button" data-compra="${esc(id)}" aria-label="${esc(rotulo + ': ' + titulo)}">${esc(texto)}</button>`;
 }
+
+function abrirCompra(id) {
+  const p = PRODUTOS.get(id);
+  if (!p) return;
+  const { titulo, cfg, capa } = p;
+  const valor = valorPix(cfg.valor ?? cfg.preco ?? '');
+  const blocos = [];
+
+  if (cfg.link) blocos.push(`
+    <section class="pag-opcao">
+      <h4>Cartão, boleto ou Pix</h4>
+      <p>Pagamento seguro pela plataforma. O PDF chega no seu e-mail logo depois da confirmação.</p>
+      <a class="botao primario" href="${esc(cfg.link)}" target="_blank" rel="noopener">Ir para o pagamento ↗</a>
+    </section>`);
+
+  if (temPix() && valor) {
+    const { chave, nome, cidade } = PAGAMENTO.pix;
+    const codigo = brcode({ chave, nome, cidade, valor, txid: 'FI' + id });
+    let qr = '';
+    if (window.qrcode) {
+      const q = window.qrcode(0, 'M');
+      q.addData(codigo);
+      q.make();
+      qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    }
+    blocos.push(`
+    <section class="pag-opcao pix">
+      <h4>Pix${cfg.link ? ' direto' : ''}</h4>
+      <div class="pix-corpo">
+        <div class="pix-qr" role="img" aria-label="QR Code do Pix de R$ ${valor.replace('.', ',')}">${qr}</div>
+        <div class="pix-passos">
+          <ol>
+            <li>Abra o app do banco e escaneie o QR Code, ou use o <b>Pix copia e cola</b>. O valor já vem preenchido.</li>
+            <li>Mande o comprovante ${esc(ondeConversa())} dizendo qual ebook comprou.</li>
+            <li>Você recebe o PDF ${esc(PAGAMENTO.prazo || 'em breve')}.</li>
+          </ol>
+          <label class="pix-rotulo" for="pix-codigo">Pix copia e cola</label>
+          <textarea id="pix-codigo" readonly rows="3">${esc(codigo)}</textarea>
+          <div class="acoes">
+            <button class="botao primario pequeno" type="button" id="pix-copiar">Copiar código</button>
+            <a class="botao pequeno" href="${esc(linkConversa())}" target="_blank" rel="noopener">Enviar comprovante</a>
+          </div>
+        </div>
+      </div>
+    </section>`);
+  }
+
+  if (!blocos.length) blocos.push(`
+    <section class="pag-opcao">
+      <h4>Peça ${esc(ondeConversa())}</h4>
+      <p>Mande uma mensagem com o nome do ebook. Eu respondo com a forma de pagamento e envio o PDF.</p>
+      <a class="botao primario" href="${esc(linkConversa())}" target="_blank" rel="noopener">Pedir este ebook</a>
+    </section>`);
+
+  mostrar({
+    titulo: 'Comprar ebook',
+    classe: 'checkout',
+    html: `
+    <div class="pag">
+      <header class="pag-produto">
+        ${capa ? `<img src="${esc(capa)}" alt="">` : ''}
+        <div><h3>${esc(titulo)}</h3><p class="pag-preco">${esc(cfg.preco || '')}</p><p class="pag-formato">PDF · leitura no computador, tablet ou celular</p></div>
+      </header>
+      ${blocos.join('')}
+      <p class="pag-nota">Dúvidas? Fale ${esc(ondeConversa())}.</p>
+    </div>`,
+  });
+
+  const copiar = corpo.querySelector('#pix-copiar');
+  if (copiar) copiar.addEventListener('click', async () => {
+    const campoCodigo = corpo.querySelector('#pix-codigo');
+    try { await navigator.clipboard.writeText(campoCodigo.value); }
+    catch { campoCodigo.select(); document.execCommand('copy'); }
+    copiar.textContent = 'Copiado ✓';
+    setTimeout(() => { copiar.textContent = 'Copiar código'; }, 2500);
+  });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-compra]');
+  if (b) abrirCompra(b.dataset.compra);
+});
 function verCapa(src, alt) {
   mostrar({ titulo: alt, classe: 'imagem capa', html: `<img src="${src}" alt="${esc(alt)}">` });
 }
@@ -168,7 +250,7 @@ function verCapa(src, alt) {
         <li>Inclui todo o conteúdo dos 6 volumes temáticos e dos 49 cadernos por autor</li>
       </ul>
       <div class="acoes">
-        ${botaoCompra('completo', 'Artigos Clássicos da Física: coleção completa', EBOOKS.completo)}
+        ${botaoCompra('completo', 'Artigos Clássicos da Física: coleção completa', EBOOKS.completo, 'botao primario', false, 'ebooks/capas/completo.webp')}
         <a class="botao" href="ebooks/amostra/amostra-artigos-classicos.pdf" download>Amostra grátis</a>
       </div>
     </div>`;
@@ -197,7 +279,7 @@ function encurta(lista, max = 8) {
         <p class="sub">${esc(t.subtitulo)}</p>
         <p class="detalhe">${esc(t.detalhe)}</p>
         <p class="autores">${esc(encurta(t.autores))}</p>
-        ${botaoCompra(t.id, t.titulo, EBOOKS[t.id], 'botao pequeno primario')}
+        ${botaoCompra(t.id, t.titulo, EBOOKS[t.id], 'botao pequeno primario', false, `ebooks/capas/${t.capa}.webp`)}
       </div>`);
     c.querySelector('.livro-capa').addEventListener('click', () => verCapa(`ebooks/capas/${t.capa}.webp`, t.titulo));
     grade.append(c);
@@ -214,7 +296,7 @@ function encurta(lista, max = 8) {
       <button class="livro-capa" type="button" aria-label="Ampliar a capa de ${esc(a.nome)}"><img src="ebooks/capas/autor-${a.id}.webp" alt="Capa do caderno de ${esc(a.nome)}" loading="lazy"></button>
       <h4>${esc(a.nome)}</h4>
       <p class="detalhe">${esc(a.textos)} · ${fmt(a.paginas)} p.</p>
-      ${botaoCompra(a.id, `Caderno de ${a.nome}`, cfg, 'botao pequeno', true)}`);
+      ${botaoCompra(a.id, `Caderno de ${a.nome}`, cfg, 'botao pequeno', true, `ebooks/capas/autor-${a.id}.webp`)}`);
     c.title = a.subtitulo;
     c.querySelector('.livro-capa').addEventListener('click', () => verCapa(`ebooks/capas/autor-${a.id}.webp`, `${a.nome}: ${a.subtitulo}`));
     trilho.append(c);

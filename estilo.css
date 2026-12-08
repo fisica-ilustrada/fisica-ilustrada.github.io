@@ -240,6 +240,33 @@ dialog::backdrop { background: rgba(20,33,61,.72); backdrop-filter: blur(3px); }
 #janela-corpo video { width: 100%; height: 100%; object-fit: contain; }
 #janela-corpo img { width: 100%; height: auto; max-height: calc(92vh - 60px); object-fit: contain; background: #fff; }
 dialog#janela.capa, dialog#janela.pagina { width: min(560px, 96vw); }
+/* checkout dos ebooks */
+button.botao { font-family: inherit; cursor: pointer; }
+dialog#janela.checkout { width: min(680px, 96vw); height: fit-content; max-height: 94vh; }
+dialog#janela.checkout #janela-corpo { flex: 0 1 auto; }
+dialog#janela.checkout #janela-corpo { display: block; overflow: auto; background: var(--papel); color: var(--tinta); }
+.pag { padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 16px; }
+.pag-produto { display: flex; gap: 16px; align-items: center; }
+#janela-corpo .pag-produto img { width: 84px; flex: none; height: auto; max-height: none; border-radius: 4px; box-shadow: var(--sombra); background: none; }
+.pag-produto h3 { font-family: var(--titulo); font-size: 22px; line-height: 1.1; margin: 0 0 6px; text-transform: uppercase; }
+.pag-preco { margin: 0; font-family: var(--titulo); font-size: 28px; font-weight: 900; color: var(--laranja); }
+.pag-formato { margin: 2px 0 0; font-size: 13px; color: var(--tinta-2); }
+.pag-opcao { background: var(--branco); border: 2px solid var(--tinta); border-radius: 12px; padding: 14px 16px 16px; }
+.pag-opcao h4 { margin: 0 0 6px; font-family: var(--titulo); font-size: 18px; text-transform: uppercase; }
+.pag-opcao > p { margin: 0 0 12px; font-size: 15px; color: var(--tinta-2); }
+.pix-corpo { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: start; }
+.pix-qr { background: #fff; border: 1px solid var(--grade); border-radius: 8px; padding: 6px; line-height: 0; }
+.pix-qr svg { width: 100%; height: auto; }
+.pix-passos ol { margin: 0 0 10px; padding-left: 20px; font-size: 14.5px; display: grid; gap: 4px; }
+.pix-rotulo { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--tinta-2); margin-bottom: 4px; }
+#pix-codigo { width: 100%; resize: none; font: 12px/1.35 ui-monospace, Consolas, monospace; padding: 8px; border: 1px solid var(--grade); border-radius: 8px; background: var(--papel); color: var(--tinta); word-break: break-all; }
+.pix-passos .acoes { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; }
+.pag-nota { margin: 0; font-size: 13px; color: var(--tinta-2); text-align: center; }
+@media (max-width: 560px) {
+  .pix-corpo { grid-template-columns: 1fr; }
+  .pix-qr { width: min(220px, 70vw); margin: 0 auto; }
+  dialog#janela.checkout { height: fit-content; }
+}
 dialog#janela.capa #janela-corpo, dialog#janela.capa #janela-corpo img { background: var(--tinta); }
 
 /* ------------------------------------------------------------ responsivo */

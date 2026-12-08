@@ -17,8 +17,8 @@ export const CONTATO = {
 //  EBOOKS: preços e links de compra.
 //  - preco: o texto que aparece no site (são SUGESTÕES: ajuste à vontade).
 //  - link: cole aqui o link de checkout da Hotmart/Kiwify de cada produto.
-//    Sem link, o botão vira "Quero este" e abre uma conversa no WhatsApp
-//    (ou no Direct do Instagram, se o WhatsApp estiver vazio).
+//    Com link, a janela de compra mostra "Cartão, boleto ou Pix" (entrega
+//    automática do PDF pela plataforma).
 // =====================================================================
 export const EBOOKS = {
   'completo':              { preco: 'R$ 97',    link: '' },
@@ -33,4 +33,18 @@ export const EBOOKS = {
   // (ex.: autores: { einstein: 'https://pay.kiwify.com.br/...' }).
   autorPreco: 'R$ 9,90',
   autores: {},
+};
+
+// =====================================================================
+//  PAGAMENTO PELO PIX, direto no site (QR Code + copia e cola).
+//  - chave: cole a sua chave Pix. Use uma CHAVE ALEATÓRIA (crie no app do
+//    banco): CPF, telefone ou e-mail ficariam públicos no site.
+//    Vazio = a opção Pix não aparece.
+//  - Atenção: no app do banco de quem paga aparece o nome do titular da conta.
+//  - nome e cidade: vão dentro do código Pix (sem acento, até 25 e 15 letras).
+//  - prazo: quanto tempo você leva para mandar o PDF depois do comprovante.
+// =====================================================================
+export const PAGAMENTO = {
+  pix: { chave: '', nome: 'FISICA ILUSTRADA', cidade: 'UBERLANDIA' },
+  prazo: 'em até 12 horas',
 };
